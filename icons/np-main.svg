@@ -1,0 +1,24 @@
+<svg width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1a2338"/><stop offset="1" stop-color="#06080d"/></linearGradient>
+<radialGradient id="gm" cx=".84" cy=".14" r=".55"><stop offset="0" stop-color="#ff3d7f" stop-opacity=".25"/><stop offset="1" stop-color="#ff3d7f" stop-opacity="0"/></radialGradient>
+<radialGradient id="gc" cx=".12" cy=".9" r=".6"><stop offset="0" stop-color="#4fd8ff" stop-opacity=".18"/><stop offset="1" stop-color="#4fd8ff" stop-opacity="0"/></radialGradient>
+<linearGradient id="pad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eaff9e"/><stop offset=".45" stop-color="#c8f542"/><stop offset="1" stop-color="#86b915"/></linearGradient>
+<filter id="neon" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect x="6" y="6" width="244" height="244" rx="56" fill="url(#bg)"/>
+<rect x="6" y="6" width="244" height="244" rx="56" fill="url(#gm)"/>
+<rect x="6" y="6" width="244" height="244" rx="56" fill="url(#gc)"/>
+<g filter="url(#neon)">
+<rect x="44" y="112" width="96" height="32" rx="12" fill="url(#pad)"/>
+<rect x="76" y="80" width="32" height="96" rx="12" fill="url(#pad)"/>
+</g>
+<circle cx="92" cy="128" r="6" fill="#0c1002" opacity=".3"/>
+<g filter="url(#neon)">
+<circle cx="174" cy="104" r="16" fill="#ff3d7f"/>
+<circle cx="204" cy="146" r="16" fill="#4fd8ff"/>
+</g>
+<path d="M166 96 a11 11 0 0 1 10 -4" stroke="#fff" stroke-opacity=".45" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M196 138 a11 11 0 0 1 10 -4" stroke="#fff" stroke-opacity=".45" stroke-width="3" fill="none" stroke-linecap="round"/>
+<rect x="7.5" y="7.5" width="241" height="241" rx="55" fill="none" stroke="#ffffff" stroke-opacity=".08" stroke-width="1.5"/>
+</svg>

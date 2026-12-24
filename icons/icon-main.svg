@@ -1,0 +1,20 @@
+<svg width="100%" height="100%" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#161e31"/><stop offset="1" stop-color="#05070c"/></linearGradient>
+<radialGradient id="core" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#202a42"/><stop offset=".75" stop-color="#0a0e18"/><stop offset="1" stop-color="#0a0e18" stop-opacity="0"/></radialGradient>
+<linearGradient id="ring" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ff3d7f"/><stop offset=".45" stop-color="#4fd8ff"/><stop offset="1" stop-color="#c8f542"/></linearGradient>
+<linearGradient id="play" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4ffa0"/><stop offset="1" stop-color="#9fd41f"/></linearGradient>
+<filter id="neon" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect x="6" y="6" width="244" height="244" rx="56" fill="url(#bg)"/>
+<circle cx="128" cy="128" r="110" fill="url(#core)"/>
+<g stroke="#39456b" stroke-width="3" stroke-linecap="round">
+<line x1="128" y1="26" x2="128" y2="36" transform="rotate(30 128 128)"/><line x1="128" y1="26" x2="128" y2="36" transform="rotate(60 128 128)"/><line x1="128" y1="26" x2="128" y2="36" transform="rotate(90 128 128)"/><line x1="128" y1="26" x2="128" y2="36" transform="rotate(120 128 128)"/><line x1="128" y1="26" x2="128" y2="36" transform="rotate(150 128 128)"/><line x1="128" y1="26" x2="128" y2="36" transform="rotate(180 128 128)"/><line x1="128" y1="26" x2="128" y2="36" transform="rotate(210 128 128)"/><line x1="128" y1="26" x2="128" y2="36" transform="rotate(240 128 128)"/><line x1="128" y1="26" x2="128" y2="36" transform="rotate(270 128 128)"/><line x1="128" y1="26" x2="128" y2="36" transform="rotate(300 128 128)"/><line x1="128" y1="26" x2="128" y2="36" transform="rotate(330 128 128)"/>
+</g>
+<g filter="url(#neon)">
+<circle cx="128" cy="128" r="76" fill="none" stroke="url(#ring)" stroke-width="13" stroke-linecap="round" stroke-dasharray="418 60" transform="rotate(-67 128 128)"/>
+<line x1="128" y1="40" x2="128" y2="78" stroke="#c8f542" stroke-width="13" stroke-linecap="round"/>
+</g>
+<path filter="url(#neon)" fill="url(#play)" stroke="#eaffa3" stroke-width="2" stroke-linejoin="round" d="M110 96 L172 128 L110 160 Z"/>
+<rect x="7.5" y="7.5" width="241" height="241" rx="55" fill="none" stroke="#ffffff" stroke-opacity=".07" stroke-width="1.5"/>
+</svg>

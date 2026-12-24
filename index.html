@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game Center</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Crect x='6' y='6' width='244' height='244' rx='60' fill='%230d1220'/%3E%3Crect x='36' y='106' width='112' height='44' rx='16' fill='%23c8f542'/%3E%3Crect x='70' y='72' width='44' height='112' rx='16' fill='%23c8f542'/%3E%3Ccircle cx='182' cy='100' r='24' fill='%23ff3d7f'/%3E%3Ccircle cx='208' cy='152' r='24' fill='%234fd8ff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07090d; --panel:#10141d; --panel2:#161c29; --line:#232b3d;
+  --text:#eef1f7; --dim:#98a0b3; --faint:#7a839e;
+  --volt:#c8f542; --volt-ink:#0c1002; --mag:#ff3d7f; --cy:#4fd8ff; --glow:200,245,66;
+  --pad1:#eaff9e; --pad2:#86b915; --hdr:rgba(7,9,13,.82);
+  --disp:'Chakra Petch',sans-serif; --body:'IBM Plex Sans',sans-serif;
+}
+/* Emulation library: amber arcade accent (the old Emu Center's colours) */
+body[data-lib="emu"]{
+  --bg:#0a0710; --volt:#ffb327; --volt-ink:#1a1000; --glow:255,179,39;
+  --pad1:#ffe2a1; --pad2:#c77e00; --hdr:rgba(12,7,16,.84);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scrollbar-color:#2a3348 var(--bg)}
+body{
+  background:var(--bg); color:var(--text); font-family:var(--body);
+  font-size:15px; line-height:1.55; min-height:100vh; overflow-x:hidden;
+}
+/* ---------- per-library backdrops: behind everything, cover art untouched ---------- */
+.bg{position:fixed;inset:0;z-index:-2;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .7s ease}
+body[data-lib="pc"] .bg-pc,body[data-lib="emu"] .bg-emu{opacity:1}
+/* Modern: clean blueprint grid under a cool volt/cyan glow */
+.bg-pc{background:
+    radial-gradient(900px 420px at 75% -10%, rgba(200,245,66,.08), transparent 60%),
+    radial-gradient(700px 400px at 8% 110%, rgba(79,216,255,.06), transparent 60%),
+    linear-gradient(115deg, transparent 38%, rgba(255,255,255,.018) 46%, transparent 54%),
+    repeating-linear-gradient(0deg, transparent 0 47px, rgba(255,255,255,.017) 47px 48px),
+    repeating-linear-gradient(90deg, transparent 0 47px, rgba(255,255,255,.017) 47px 48px);}
+/* Emulation: arcade night — sunset glow, pixel dot-matrix, CRT scanlines, synthwave floor */
+.bg-emu{background:
+    radial-gradient(1100px 520px at 50% 112%, rgba(255,61,127,.20), transparent 62%),
+    radial-gradient(760px 360px at 88% -8%, rgba(255,179,39,.10), transparent 60%),
+    radial-gradient(640px 320px at 4% 8%, rgba(140,90,255,.09), transparent 60%),
+    radial-gradient(rgba(255,214,150,.06) 1px, transparent 1.6px) 0 0/14px 14px,
+    linear-gradient(180deg, #0a0710 0%, #110a19 62%, #1b0b1f 100%);}
+.bg-emu::after{content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(0deg, rgba(0,0,0,.30) 0 1px, transparent 1px 3px)}
+.bg-emu .sun{position:absolute;left:50%;bottom:27vh;width:min(46vw,420px);aspect-ratio:1;
+  transform:translateX(-50%);border-radius:50%;opacity:.17;
+  background:linear-gradient(180deg,#ffe08a 0%,#ff9b3d 42%,#ff3d7f 100%);
+  -webkit-mask:linear-gradient(180deg,#000 0 52%,transparent 52% 57%,#000 57% 66%,transparent 66% 71%,
+                #000 71% 79%,transparent 79% 85%,#000 85% 91%,transparent 91%);
+          mask:linear-gradient(180deg,#000 0 52%,transparent 52% 57%,#000 57% 66%,transparent 66% 71%,
+                #000 71% 79%,transparent 79% 85%,#000 85% 91%,transparent 91%)}
+.bg-emu .horizon{position:absolute;left:0;right:0;bottom:27vh;height:2px;
+  background:linear-gradient(90deg,transparent,rgba(255,92,170,.55) 20%,rgba(255,179,39,.6) 50%,rgba(255,92,170,.55) 80%,transparent);
+  box-shadow:0 0 22px 2px rgba(255,61,127,.35)}
+/* the floor plane hinges on the horizon and tilts toward the viewer */
+.bg-emu .floorwrap{position:absolute;left:0;right:0;bottom:0;height:27vh;overflow:hidden;
+  perspective:240px;perspective-origin:50% 0}
+.bg-emu .floor{position:absolute;left:-150%;right:-150%;top:0;height:400%;opacity:.5;
+  background-image:linear-gradient(rgba(255,77,166,.75) 2px,transparent 2px),
+                   linear-gradient(90deg,rgba(255,77,166,.75) 2px,transparent 2px);
+  background-size:64px 64px;background-position:50% 0;
+  transform:rotateX(72deg);transform-origin:50% 0;
+  -webkit-mask:linear-gradient(to bottom,transparent 0,#000 18%);
+          mask:linear-gradient(to bottom,transparent 0,#000 18%);
+  animation:floor 2.8s linear infinite}
+@keyframes floor{to{background-position:50% 64px}}
+@media(prefers-reduced-motion:reduce){.bg-emu .floor{animation:none}}
+body::after{content:'';position:fixed;inset:0;z-index:40;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#2a3348;border-radius:5px}
+::-webkit-scrollbar-track{background:transparent}
+button{font-family:inherit;color:inherit;background:none;border:none;cursor:pointer}
+input,select{font-family:var(--body);color:var(--text);background:var(--panel2);
+  border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:14px;outline:none}
+input:focus,select:focus{border-color:var(--volt)}
+a{color:var(--cy);text-decoration:none}
+
+/* ---------- top bar ---------- */
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:18px;
+  padding:14px 28px;background:var(--hdr);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:11px;user-select:none;flex-shrink:0}
+.logo .bolt{width:34px;height:34px;border-radius:9px;background:#10151f;
+  border:1px solid var(--line2);display:grid;place-items:center;
+  box-shadow:0 0 22px rgba(var(--glow),.22)}
+.logo h1{font-family:var(--disp);font-size:19px;font-weight:700;letter-spacing:.14em}
+.logo h1 em{font-style:normal;color:var(--volt);transition:color .4s}
+/* Modern / Emulation switch */
+.libsw{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:11px;
+  background:var(--panel);flex-shrink:0}
+.libsw button{display:flex;align-items:center;gap:7px;font-family:var(--disp);font-weight:700;
+  font-size:12.5px;letter-spacing:.12em;padding:7px 13px;border-radius:8px;color:var(--dim);transition:.2s}
+.libsw button:hover{color:var(--text)}
+.libsw button.on{color:var(--volt-ink);background:var(--volt);box-shadow:0 0 18px rgba(var(--glow),.4)}
+.libsw .lc{font-size:10.5px;font-weight:600;opacity:.7}
+@media(max-width:1180px){.libsw .ll{display:none}}
+.search{flex:1;max-width:460px;position:relative}
+.search input{width:100%;padding-left:38px;background:var(--panel)}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);opacity:.45}
+header select{background:var(--panel)}
+.iconbtn{width:40px;height:40px;border-radius:9px;border:1px solid var(--line);
+  display:grid;place-items:center;color:var(--dim);transition:.18s;flex-shrink:0}
+.iconbtn:hover{color:var(--volt);border-color:var(--volt)}
+.spacer{flex:1}
+
+/* ---------- tabs + chips ---------- */
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:20px 28px 4px}
+.tab{font-family:var(--disp);font-weight:600;font-size:13px;letter-spacing:.12em;
+  padding:8px 16px;border-radius:8px;color:var(--dim);border:1px solid transparent;transition:.18s}
+.tab:hover{color:var(--text)}
+.tab.on{color:var(--volt-ink);background:var(--volt);box-shadow:0 0 18px rgba(var(--glow),.35)}
+.chip{font-size:12.5px;padding:6px 13px;border-radius:99px;border:1px solid var(--line);
+  color:var(--dim);transition:.18s}
+.chip:hover{border-color:var(--faint);color:var(--text)}
+.chip.on{border-color:var(--volt);color:var(--volt)}
+.stats{margin-left:auto;font-family:var(--disp);font-size:11.5px;letter-spacing:.18em;
+  color:var(--faint);text-transform:uppercase}
+
+/* ---------- rail ---------- */
+.rail{padding:14px 28px 2px}
+.rail h2, .section-h{font-family:var(--disp);font-size:12px;font-weight:700;
+  letter-spacing:.3em;color:var(--volt);margin:6px 0 12px;display:flex;align-items:center;gap:10px}
+.rail h2::after,.section-h::after{content:'';flex:1;height:1px;
+  background:linear-gradient(90deg,rgba(var(--glow),.35),transparent)}
+.railrow{display:flex;gap:14px;overflow-x:auto;padding-bottom:12px;scroll-snap-type:x proximity}
+.rcard{flex:0 0 300px;scroll-snap-align:start;border:1px solid var(--line);border-radius:12px;
+  overflow:hidden;background:var(--panel);cursor:pointer;transition:.2s;position:relative}
+.rcard:hover{border-color:var(--volt);transform:translateY(-3px);
+  box-shadow:0 12px 32px rgba(0,0,0,.5),0 0 24px rgba(var(--glow),.12)}
+.rcard img{width:100%;height:140px;object-fit:cover;display:block}
+.rcard .rmeta{padding:10px 13px}
+.rcard .rname{font-family:var(--disp);font-weight:600;font-size:14px;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.rcard .rwhy{font-size:12px;color:var(--faint);margin-top:2px;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.rcard .rwhy b{color:var(--mag);font-weight:500}
+
+/* ---------- view switcher ---------- */
+.viewsw{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;flex-shrink:0;background:var(--panel)}
+.viewsw button{width:36px;height:38px;display:grid;place-items:center;color:var(--faint);transition:.15s}
+.viewsw button:hover{color:var(--text)}
+.viewsw button.on{color:var(--volt-ink);background:var(--volt)}
+.viewsw.disabled{opacity:.35;pointer-events:none}
+.card:focus-visible{outline:none}
+.card:focus-visible .cov,.bcard:focus-visible,.lrow:focus-visible,.rcard:focus-visible{
+  border-color:var(--volt);box-shadow:0 0 0 2px rgba(var(--glow),.35)}
+.card:focus-visible .favb{opacity:1}
+body.noanim .card,body.noanim .bcard,body.noanim .lrow,body.noanim .rcard{animation:none}
+
+/* ---------- grid ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));
+  gap:20px 16px;padding:16px 28px 60px}
+.card{cursor:pointer;animation:pop .45s cubic-bezier(.2,.9,.3,1) both}
+@keyframes pop{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.cov{position:relative;aspect-ratio:2/3;border-radius:11px;overflow:hidden;
+  border:1px solid var(--line);background:var(--panel);transition:.22s}
+.card:hover .cov{transform:translateY(-5px);border-color:var(--volt);
+  box-shadow:0 16px 36px rgba(0,0,0,.55),0 0 26px rgba(var(--glow),.14)}
+.cov img{width:100%;height:100%;object-fit:cover;display:block}
+.cov.icononly img{object-fit:contain;padding:26%;image-rendering:pixelated;
+  filter:drop-shadow(0 6px 18px rgba(0,0,0,.6))}
+.ph{position:absolute;inset:0;display:none;place-items:center;
+  font-family:var(--disp);font-weight:700;font-size:44px;color:rgba(255,255,255,.85);
+  text-shadow:0 2px 14px rgba(0,0,0,.5)}
+.cov.noimg img{display:none}.cov.noimg .ph{display:grid}
+.badge{position:absolute;top:8px;left:8px;font-family:var(--disp);font-weight:700;
+  font-size:11px;padding:3px 7px;border-radius:6px;background:rgba(7,9,13,.8);
+  backdrop-filter:blur(4px);color:var(--volt);border:1px solid rgba(var(--glow),.3)}
+.badge.mid{color:#ffc94d;border-color:rgba(255,201,77,.3)}
+.badge.low{color:#ff7a5c;border-color:rgba(255,122,92,.3)}
+.badge.gone{color:var(--faint);border-color:var(--line)}
+.favb{position:absolute;top:6px;right:6px;font-size:16px;width:30px;height:30px;
+  border-radius:8px;background:rgba(7,9,13,.7);backdrop-filter:blur(4px);
+  color:rgba(255,255,255,.35);opacity:0;transition:.18s}
+.card:hover .favb{opacity:1}
+.favb.on{color:var(--mag);opacity:1;text-shadow:0 0 12px rgba(255,61,127,.6)}
+.hoverlay{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;
+  padding:14px;background:linear-gradient(180deg,transparent 45%,rgba(5,6,9,.86));
+  opacity:0;transition:.2s;pointer-events:none}
+.card:hover .hoverlay,.bcard:hover .hoverlay{opacity:1;pointer-events:auto}
+.playb{font-family:var(--disp);font-weight:700;font-size:12.5px;letter-spacing:.14em;
+  background:var(--volt);color:var(--volt-ink);padding:9px 22px;border-radius:8px;
+  box-shadow:0 4px 18px rgba(var(--glow),.4);transition:.15s}
+.playb:hover{transform:scale(1.06)}
+.cname{margin-top:9px;font-family:var(--disp);font-weight:600;font-size:13.5px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.csub{font-size:11.5px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card.gone .cov{filter:grayscale(1) brightness(.6)}
+
+/* ---------- compact grid ---------- */
+.grid.compact{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:14px 12px}
+.grid.compact .cname{font-size:11.5px;margin-top:6px}
+.grid.compact .csub{font-size:10px}
+.grid.compact .ph{font-size:28px}
+.grid.compact .playb{padding:7px 14px;font-size:11px}
+
+/* ---------- banner view ---------- */
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;padding:16px 28px 60px}
+.bcard{position:relative;aspect-ratio:460/215;border-radius:11px;overflow:hidden;cursor:pointer;
+  border:1px solid var(--line);background:var(--panel);transition:.2s;animation:pop .45s cubic-bezier(.2,.9,.3,1) both}
+.bcard img{width:100%;height:100%;object-fit:cover;display:block}
+.bcard:hover{transform:translateY(-4px);border-color:var(--volt);
+  box-shadow:0 14px 34px rgba(0,0,0,.55),0 0 24px rgba(var(--glow),.13)}
+.bshade{position:absolute;inset:0;background:linear-gradient(180deg,transparent 42%,rgba(5,6,9,.92))}
+.binfo{position:absolute;left:13px;right:13px;bottom:9px;pointer-events:none}
+.bname{font-family:var(--disp);font-weight:600;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bsub{font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bph{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--disp);
+  font-weight:700;font-size:34px;color:rgba(255,255,255,.85)}
+.bcard .hoverlay{align-items:center;justify-content:center;padding:0;background:rgba(5,6,9,.45)}
+.bcard.gone{filter:grayscale(1) brightness(.6)}
+
+/* ---------- list view ---------- */
+.lwrap{padding:16px 28px 60px;display:flex;flex-direction:column;gap:6px}
+.lrow{display:grid;grid-template-columns:34px minmax(0,1fr) 56px 64px 44px 34px 54px;align-items:center;
+  gap:12px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;
+  background:var(--panel);transition:.15s;animation:pop .35s both}
+.lrow:hover{border-color:var(--volt);transform:translateX(3px)}
+.lthumb{width:34px;height:48px;border-radius:6px;overflow:hidden;display:grid;place-items:center;
+  font-family:var(--disp);font-weight:700;font-size:13px;color:rgba(255,255,255,.85)}
+.lthumb img{width:100%;height:100%;object-fit:cover}
+.lname{font-family:var(--disp);font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lgen{display:block;font-family:var(--body);font-weight:400;font-size:11px;color:var(--faint);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lyear,.lplays{font-size:12px;color:var(--faint);text-align:right}
+.lrate{font-family:var(--disp);font-weight:700;font-size:12.5px;color:var(--volt);text-align:right}
+.lrate.mid{color:#ffc94d}.lrate.low{color:#ff7a5c}.lrate.none{color:var(--faint)}
+.lfav{font-size:15px;color:rgba(255,255,255,.25);transition:.15s;text-align:center}
+.lfav.on{color:var(--mag)}
+.lplay{font-family:var(--disp);font-weight:700;font-size:11px;letter-spacing:.08em;
+  background:var(--volt);color:var(--volt-ink);padding:7px 0;border-radius:7px;text-align:center}
+.lplay:hover{transform:scale(1.05)}
+.lrow.gone{opacity:.45}
+@media(max-width:700px){.lrow{grid-template-columns:34px minmax(0,1fr) 44px 54px}.lyear,.lplays,.lfav{display:none}}
+
+/* ---------- art finder ---------- */
+.artres{display:flex;gap:10px;overflow-x:auto;margin-top:10px;padding-bottom:6px}
+.artpick{flex:0 0 92px;cursor:pointer}
+.artpick img{width:92px;height:138px;object-fit:cover;border-radius:8px;border:1px solid var(--line);
+  display:block;transition:.15s;background:var(--panel2)}
+.artpick:hover img{border-color:var(--volt);transform:translateY(-3px)}
+.artpick div{font-size:10.5px;color:var(--faint);margin-top:4px;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap;width:92px}
+
+/* ---------- empty state ---------- */
+.empty{margin:60px auto;max-width:520px;text-align:center;padding:52px 36px;
+  border:1px dashed var(--line);border-radius:18px}
+.empty .big{font-size:44px;filter:drop-shadow(0 0 18px rgba(var(--glow),.5))}
+.empty h2{font-family:var(--disp);letter-spacing:.1em;margin:14px 0 8px}
+.empty p{color:var(--dim);font-size:14px}
+.vbtn{font-family:var(--disp);font-weight:700;font-size:13px;letter-spacing:.12em;
+  background:var(--volt);color:var(--volt-ink);padding:11px 26px;border-radius:9px;
+  margin-top:20px;box-shadow:0 4px 22px rgba(var(--glow),.35);transition:.15s}
+.vbtn:hover{transform:translateY(-2px)}
+.gbtn{font-family:var(--disp);font-weight:600;font-size:12.5px;letter-spacing:.1em;
+  border:1px solid var(--line);color:var(--dim);padding:10px 18px;border-radius:9px;transition:.18s}
+.gbtn:hover{border-color:var(--volt);color:var(--volt)}
+
+/* ---------- modals ---------- */
+.overlay{position:fixed;inset:0;z-index:50;background:rgba(4,5,8,.72);backdrop-filter:blur(8px);
+  display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:5vh 18px 6vh}
+.overlay.open{display:flex}
+.sheet{width:100%;max-width:860px;background:var(--panel);border:1px solid var(--line);
+  border-radius:16px;overflow:hidden;animation:rise .3s cubic-bezier(.2,.9,.3,1)}
+@keyframes rise{from{opacity:0;transform:translateY(26px) scale(.98)}to{opacity:1;transform:none}}
+.hero{position:relative;height:270px;background:var(--panel2)}
+.hero img{width:100%;height:100%;object-fit:cover;display:block}
+.hero::after{content:'';position:absolute;inset:0;
+  background:linear-gradient(180deg,transparent 30%,var(--panel) 99%)}
+.xbtn{position:absolute;top:14px;right:14px;z-index:2;width:36px;height:36px;border-radius:9px;
+  background:rgba(7,9,13,.72);backdrop-filter:blur(6px);color:var(--dim);font-size:17px}
+.xbtn:hover{color:var(--text)}
+.sheet .inner{padding:0 30px 30px;margin-top:-44px;position:relative}
+.sheet h2{font-family:var(--disp);font-size:30px;font-weight:700;letter-spacing:.02em;line-height:1.15}
+.metarow{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.mchip{font-size:12px;padding:4px 11px;border-radius:99px;border:1px solid var(--line);color:var(--dim)}
+.mchip.rate{border-color:rgba(var(--glow),.4);color:var(--volt);font-family:var(--disp);font-weight:600}
+.mchip.mc{border-color:rgba(79,216,255,.4);color:var(--cy);font-family:var(--disp);font-weight:600}
+a.mchip:hover{border-color:var(--cy)}
+.desc{color:var(--dim);font-size:14.5px;margin:14px 0 4px;max-width:640px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;font-size:13px;margin:16px 0}
+.kv dt{color:var(--faint);font-family:var(--disp);font-size:11px;letter-spacing:.14em;
+  text-transform:uppercase;padding-top:2px}
+.kv dd{color:var(--dim);word-break:break-all}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 6px;align-items:center}
+.linkbtn{font-size:13px;color:var(--cy);border:1px solid rgba(79,216,255,.25);
+  padding:9px 15px;border-radius:9px;transition:.18s;display:inline-block}
+.linkbtn:hover{border-color:var(--cy)}
+details.adv{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+details.adv summary{cursor:pointer;font-family:var(--disp);font-size:11.5px;
+  letter-spacing:.2em;color:var(--faint);text-transform:uppercase;user-select:none}
+.advgrid{display:grid;gap:12px;margin-top:14px}
+.advgrid label{font-size:12px;color:var(--faint);display:block;margin-bottom:4px}
+.row{display:flex;gap:8px}.row>*:first-child{flex:1}
+.danger{color:var(--mag);border-color:rgba(255,61,127,.3)}
+.danger:hover{border-color:var(--mag)}
+
+/* stuck? guides */
+.mhead{font-family:var(--disp);font-size:11.5px;font-weight:700;letter-spacing:.26em;color:var(--volt);
+  margin:26px 0 12px;display:flex;align-items:center;gap:10px}
+.mhead::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(var(--glow),.35),transparent)}
+.mhead small{font-family:var(--body);font-weight:400;letter-spacing:0;font-size:12px;color:var(--faint)}
+.guides{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.glink{display:flex;flex-direction:column;gap:2px;padding:11px 14px;border:1px solid var(--line);
+  border-radius:10px;background:var(--panel2);transition:.18s;min-width:0}
+.glink:hover{border-color:var(--cy);transform:translateY(-2px)}
+.glink b{font-family:var(--disp);font-weight:600;font-size:13.5px;color:var(--text)}
+.glink span{font-size:11.5px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.glink.top{border-color:rgba(79,216,255,.4)}
+.glink.top span{color:var(--cy)}
+
+/* if you like this */
+.subh{font-family:var(--disp);font-size:11px;letter-spacing:.2em;color:var(--faint);
+  text-transform:uppercase;margin:14px 0 8px}
+.srow{display:flex;gap:12px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x proximity}
+.scard{flex:0 0 210px;scroll-snap-align:start;border:1px solid var(--line);border-radius:10px;
+  overflow:hidden;background:var(--panel2);cursor:pointer;transition:.18s;position:relative;color:var(--text)}
+.scard:hover{border-color:var(--volt);transform:translateY(-3px)}
+.scard.ext:hover{border-color:var(--cy)}
+.scard .simg{height:98px;background:var(--panel)}
+.scard .simg img{width:100%;height:100%;object-fit:cover;display:block}
+.scard .sm{padding:8px 11px 10px}
+.scard .sn{font-family:var(--disp);font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scard .sw{font-size:11px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.scard .sr{font-size:11px;color:var(--volt);font-family:var(--disp);font-weight:600}
+.scard .stag{position:absolute;top:7px;left:7px;font-family:var(--disp);font-size:10px;font-weight:700;
+  letter-spacing:.06em;padding:2px 7px;border-radius:5px;background:rgba(7,9,13,.82);color:var(--cy);
+  border:1px solid rgba(79,216,255,.35)}
+.badge.notinst{color:var(--cy);border-color:rgba(79,216,255,.35)}
+.card.notinst .cov img{filter:saturate(.55) brightness(.8)}
+
+/* settings */
+.steambox{border:1px solid var(--line);border-radius:10px;padding:13px 15px;font-size:13px;color:var(--dim)}
+.steambox b{color:var(--text);font-weight:500}
+.steambox .ok{color:var(--volt)}.steambox .warn{color:#ffc94d}
+.tgl{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:13.5px;color:var(--text);margin-bottom:8px}
+.tgl input{width:16px;height:16px;accent-color:var(--volt)}
+.folderrow{display:flex;align-items:center;gap:10px;padding:10px 13px;border:1px solid var(--line);
+  border-radius:9px;margin-bottom:8px;font-size:13.5px;color:var(--dim);word-break:break-all}
+.folderrow button{color:var(--faint);font-size:15px;margin-left:auto;flex-shrink:0}
+.folderrow button:hover{color:var(--mag)}
+.hint{font-size:12.5px;color:var(--faint);margin-top:14px;line-height:1.6}
+
+/* toast + scan pill */
+#toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(90px);z-index:60;
+  background:var(--panel2);border:1px solid rgba(var(--glow),.45);color:var(--text);
+  font-family:var(--disp);font-size:13.5px;letter-spacing:.05em;padding:12px 22px;
+  border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.6);transition:.3s;opacity:0}
+#toast.show{transform:translateX(-50%);opacity:1}
+#scanpill{position:fixed;bottom:22px;right:22px;z-index:45;width:290px;background:var(--panel2);
+  border:1px solid var(--line);border-radius:12px;padding:13px 16px;display:none;
+  box-shadow:0 12px 40px rgba(0,0,0,.55)}
+#scanpill.show{display:block}
+#scanpill .st{font-family:var(--disp);font-size:11px;letter-spacing:.16em;color:var(--volt);
+  text-transform:uppercase;margin-bottom:4px}
+#scanpill .sd{font-size:12.5px;color:var(--dim);white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;margin-bottom:8px}
+#scanpill .track{height:4px;border-radius:2px;background:var(--line);overflow:hidden}
+#scanpill .fill{height:100%;background:var(--volt);border-radius:2px;width:0;
+  transition:width .5s;box-shadow:0 0 10px rgba(var(--glow),.7)}
+#scanpill .fill.pulse{width:35%!important;animation:slide 1.2s ease-in-out infinite alternate}
+@keyframes slide{from{margin-left:0}to{margin-left:65%}}
+@media(max-width:700px){
+  header{padding:12px 14px;gap:10px;flex-wrap:wrap}.logo h1{display:none}
+  .search{order:9;flex-basis:100%;max-width:none}
+  .bar,.rail,.grid,.bgrid,.lwrap{padding-left:14px;padding-right:14px}
+  .stats{display:none}.sheet .inner{padding:0 18px 22px}
+}
+</style>
+</head>
+<body data-lib="pc">
+<div class="bg bg-pc"></div>
+<div class="bg bg-emu"><div class="sun"></div><div class="floorwrap"><div class="floor"></div></div><div class="horizon"></div></div>
+
+<header>
+  <div class="logo"><div class="bolt">
+    <svg width="22" height="22" viewBox="0 0 256 256">
+      <defs><linearGradient id="lgpad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" style="stop-color:var(--pad1)"/><stop offset="1" style="stop-color:var(--pad2)"/>
+      </linearGradient></defs>
+      <rect x="36" y="106" width="112" height="44" rx="16" fill="url(#lgpad)"/>
+      <rect x="70" y="72" width="44" height="112" rx="16" fill="url(#lgpad)"/>
+      <circle cx="182" cy="100" r="24" fill="#ff3d7f"/>
+      <circle cx="208" cy="152" r="24" fill="#4fd8ff"/>
+    </svg>
+  </div><h1>GAME<em>CENTER</em></h1></div>
+  <div class="libsw" id="libsw" role="tablist" aria-label="Library">
+    <button data-l="pc" role="tab" title="Modern PC games"><span>🎮</span><span class="ll">MODERN</span><span class="lc" id="cnt-pc"></span></button>
+    <button data-l="emu" role="tab" title="Emulated console games"><span>👾</span><span class="ll">EMULATION</span><span class="lc" id="cnt-emu"></span></button>
+  </div>
+  <div class="search">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" placeholder="Search your library…" autocomplete="off">
+  </div>
+  <div class="spacer"></div>
+  <div class="viewsw" id="viewsw">
+    <button data-v="grid" title="Covers"><svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><rect width="6" height="6" rx="1.2"/><rect x="8" width="6" height="6" rx="1.2"/><rect y="8" width="6" height="6" rx="1.2"/><rect x="8" y="8" width="6" height="6" rx="1.2"/></svg></button>
+    <button data-v="compact" title="Compact grid"><svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><rect width="4" height="4" rx="1"/><rect x="5" width="4" height="4" rx="1"/><rect x="10" width="4" height="4" rx="1"/><rect y="5" width="4" height="4" rx="1"/><rect x="5" y="5" width="4" height="4" rx="1"/><rect x="10" y="5" width="4" height="4" rx="1"/><rect y="10" width="4" height="4" rx="1"/><rect x="5" y="10" width="4" height="4" rx="1"/><rect x="10" y="10" width="4" height="4" rx="1"/></svg></button>
+    <button data-v="banner" title="Banners"><svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><rect width="14" height="6" rx="1.2"/><rect y="8" width="14" height="6" rx="1.2"/></svg></button>
+    <button data-v="list" title="List"><svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><rect width="3" height="3" rx="1"/><rect x="5" y="0.5" width="9" height="2" rx="1"/><rect y="5.5" width="3" height="3" rx="1"/><rect x="5" y="6" width="9" height="2" rx="1"/><rect y="11" width="3" height="3" rx="1"/><rect x="5" y="11.5" width="9" height="2" rx="1"/></svg></button>
+  </div>
+  <select id="sort" title="Sort">
+    <option value="name">A — Z</option>
+    <option value="rating">Top rated</option>
+    <option value="recent">Recently played</option>
+    <option value="most">Most played</option>
+    <option value="added">Recently added</option>
+  </select>
+  <button class="iconbtn" id="gear" title="Settings">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.09a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.09a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/></svg>
+  </button>
+</header>
+
+<nav class="bar" id="tabs"></nav>
+<nav class="bar" id="genres" style="padding-top:6px"></nav>
+<section class="rail" id="rail"></section>
+<main id="main"></main>
+
+<div class="overlay" id="modal"><div class="sheet" id="modalsheet"></div></div>
+<div class="overlay" id="settings"><div class="sheet" style="max-width:600px" id="settingssheet"></div></div>
+<div id="toast"></div>
+<div id="scanpill"><div class="st">Scanning</div><div class="sd" id="scandesc"></div>
+  <div class="track"><div class="fill" id="scanfill"></div></div></div>
+
+<script>
+let LIB = {games: [], folders: [], scan: {}};
+const LIBS = {pc: null, emu: null};   // last payload per library, so switching is instant
+// always opens on Modern; '#emu' (JARVIS's Emulators node) opens on Emulation
+let state = {lib: location.hash === '#emu' ? 'emu' : 'pc', tab: 'all', q: '', genre: null, sort: 'name',
+             view: localStorage.getItem('gcview') || 'grid'};
+document.body.dataset.lib = state.lib;
+let openId = null, pollTimer = null;
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rating = g => g.meta?.rating_pct ?? g.meta?.metacritic ??
+  (g.meta?.epic_rating ? Math.round(g.meta.epic_rating * 20) : -1);
+const rateText = g => g.meta?.rating_pct != null ? `${g.meta.rating_pct}%`
+  : g.meta?.metacritic ? `${g.meta.metacritic}%` : g.meta?.epic_rating ? `★${g.meta.epic_rating}` : '';
+const rateTitle = g => g.meta?.rating_desc || (g.meta?.metacritic ? 'Metacritic' : g.meta?.epic_rating ? 'Epic player rating (out of 5)' : '');
+const viaLauncher = g => !g.custom_exe && (g.steam_appid ? 'Steam' : g.epic_app ? 'Epic Games' : '');
+const yearOf = g => (g.meta?.released || '').match(/\d{4}/)?.[0] || '';
+const notInst = g => g.installed === false;   // owned on Steam, not installed
+const playLabel = g => notInst(g) ? '⤓ INSTALL' : '▶ PLAY';
+const hours = m => m >= 60 ? `${Math.round(m / 6) / 10} h` : `${m} min`;
+const isEmu = () => state.lib === 'emu';
+const PLAT = g => LIB.platforms?.[g.platform] || g.platform || '';
+const emuName = g => (LIB.emus?.[PLAT(g)] || '').split(/[\\/]/).pop().replace(/\.exe$/i, '');
+// filter chips: genres for modern games, platforms for emulated ones
+const chipKeys = g => isEmu() ? (g.platform ? [g.platform] : []) : (g.meta?.genres || []);
+const chipLabel = k => isEmu() ? (LIB.platforms?.[k] || k) : k;
+const subline = g => isEmu() ? [PLAT(g), yearOf(g)] : [g.meta?.genres?.[0], yearOf(g)];
+
+async function api(path, body) {
+  if (body) body = {lib: state.lib, ...body};   // every action targets the library on screen
+  const r = await fetch(path, body ? {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)} : undefined);
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) { toast(d.error || 'Something went wrong'); throw new Error(d.error); }
+  return d;
+}
+
+let lastSnap = '';
+async function load() {
+  const lib = state.lib;
+  let d;
+  try { d = await api(`/api/library?lib=${lib}`); }
+  catch {                     // server hiccup mid-scan: keep polling instead of freezing the pill
+    clearTimeout(pollTimer);
+    if (LIB.scan?.scanning) pollTimer = setTimeout(load, 3000);
+    return;
+  }
+  if (lib !== state.lib) return;   // switched libraries while this was in flight
+  LIB = LIBS[lib] = d;
+  renderLibSw();
+  const snap = JSON.stringify([lib, LIB.games, LIB.folders]);
+  if (snap !== lastSnap) {           // skip re-render churn on no-change polls
+    lastSnap = snap;
+    render();
+    refreshModalIfSafe();
+  }
+  renderScanPill();
+  clearTimeout(pollTimer);
+  if (LIB.scan.scanning) pollTimer = setTimeout(load, 1500);
+}
+function refreshModalIfSafe() {      // don't wipe the modal while the user is typing in it
+  if (!openId) return;
+  const adv = document.querySelector('#modalsheet details');
+  const ae = document.activeElement;
+  if ((adv && adv.open) ||
+      (ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName) && $('#modalsheet')?.contains(ae))) return;
+  refreshModal();
+}
+
+function renderLibSw() {
+  document.querySelectorAll('#libsw button').forEach(b => b.classList.toggle('on', b.dataset.l === state.lib));
+  const c = LIB.counts || {};
+  $('#cnt-pc').textContent = c.pc ?? '';
+  $('#cnt-emu').textContent = c.emu ?? '';
+}
+function setLib(lib) {
+  if (lib === state.lib) return;
+  closeModal(); closeSettings();
+  Object.assign(state, {lib, tab: 'all', genre: null, q: ''});
+  $('#q').value = '';
+  document.body.dataset.lib = lib;
+  history.replaceState(null, '', lib === 'emu' ? '#emu' : location.pathname);
+  LIB = LIBS[lib] || {games: [], folders: [], scan: {}, counts: LIB.counts, loading: true};
+  lastSnap = '';
+  render(); renderScanPill(); renderLibSw();
+  window.scrollTo(0, 0);
+  clearTimeout(pollTimer);
+  load();
+}
+document.querySelectorAll('#libsw button').forEach(b => b.onclick = () => setLib(b.dataset.l));
+
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+/* ---------------- recommendations ---------------- */
+// what a liked game says about taste: its genres (and, for emulated games, its console)
+const tasteKeys = g => isEmu() ? [PLAT(g), ...(g.meta?.genres || [])].filter(Boolean) : (g.meta?.genres || []);
+function recommendations() {
+  const w = {}; let tastes = false;
+  for (const g of LIB.games) {
+    const like = (g.favorite ? 3 : 0) + Math.log2(1 + (g.playCount || 0)) +
+                 Math.log2(1 + ((g.steam_minutes || 0) + (g.emu_minutes || 0)) / 60);   // hours in Steam / the emulator count too
+    if (like <= 0) continue;
+    tastes = true;
+    for (const gen of tasteKeys(g)) w[gen] = (w[gen] || 0) + like;
+  }
+  const pool = LIB.games.filter(g => !g.hidden && !g.missing && !notInst(g) && !g.favorite &&
+                                     !(g.playCount > 0) && !(g.steam_minutes > 0) && !(g.emu_minutes > 0));
+  const scored = pool.map(g => {
+    let s = 0, why = null, best = 0;
+    for (const gen of tasteKeys(g)) {
+      s += w[gen] || 0;
+      if ((w[gen] || 0) > best) { best = w[gen]; why = gen; }
+    }
+    const r = rating(g);
+    s += Math.max(r, 0) / 20;
+    return {g, s, why: why ? `Because you play <b>${esc(why)}</b>` : (r > 0 ? `Rated ${esc(rateText(g))}` : '')};
+  }).filter(x => x.s > 0).sort((a, b) => b.s - a.s);
+  return {list: scored, tastes};
+}
+
+/* ---------------- rendering ---------------- */
+function visibleGames() {
+  let gs = LIB.games.filter(g => state.tab === 'hidden' ? g.hidden : !g.hidden);
+  if (state.tab === 'notinst') gs = gs.filter(notInst);
+  else if (state.tab !== 'hidden') gs = gs.filter(g => !notInst(g));
+  if (state.tab === 'fav') gs = gs.filter(g => g.favorite);
+  if (state.q) gs = gs.filter(g => g.name.toLowerCase().includes(state.q));
+  if (state.genre) gs = gs.filter(g => chipKeys(g).includes(state.genre));
+  const t = state.sort;
+  gs.sort((a, b) =>
+    t === 'rating' ? rating(b) - rating(a) :
+    t === 'recent' ? Math.max(b.lastPlayed || 0, b.emu_last || 0) - Math.max(a.lastPlayed || 0, a.emu_last || 0) :
+    t === 'most'   ? (b.playCount || 0) - (a.playCount || 0) :
+    t === 'added'  ? (b.added || 0) - (a.added || 0) :
+    a.name.localeCompare(b.name));
+  return gs;
+}
+
+function phColor(name) {
+  let h = 0; for (const c of name) h = (h * 31 + c.charCodeAt(0)) % 360;
+  return `linear-gradient(160deg, hsl(${h},45%,26%), hsl(${(h + 40) % 360},50%,12%))`;
+}
+
+function cardHTML(g, i) {
+  const r = rating(g);
+  const badge = g.missing ? `<div class="badge gone">MISSING</div>`
+    : notInst(g) ? `<div class="badge notinst">NOT INSTALLED</div>`
+    : r >= 0 ? `<div class="badge ${r >= 80 ? '' : r >= 60 ? 'mid' : 'low'}" title="${esc(rateTitle(g))}">${rateText(g)}</div>` : '';
+  const icon = (g.cover || '').startsWith('/covers/') && !g.custom_cover;  // hand-picked images are real covers
+  const initials = esc(g.name.split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase());
+  const sub = subline(g).filter(Boolean).join(' · ') || 'No info yet';
+  return `<div class="card${g.missing ? ' gone' : ''}${notInst(g) ? ' notinst' : ''}" style="animation-delay:${Math.min(i * 22, 500)}ms" tabindex="0" onkeydown="if(event.key==='Enter')openGame('${g.id}')" onclick="openGame('${g.id}')">
+    <div class="cov${g.cover ? '' : ' noimg'}${icon ? ' icononly' : ''}" style="${g.cover ? '' : `background:${phColor(g.name)}`}">
+      ${g.cover ? `<img src="${esc(g.cover)}" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.parentNode.style.background='${phColor(g.name)}'">` : ''}
+      <div class="ph">${initials}</div>
+      ${badge}
+      <button class="favb${g.favorite ? ' on' : ''}" title="Favorite" onclick="event.stopPropagation();toggleFav('${g.id}')">♥</button>
+      ${g.missing ? '' : `<div class="hoverlay"><button class="playb" onclick="event.stopPropagation();launchGame('${g.id}')">${playLabel(g)}</button></div>`}
+    </div>
+    <div class="cname">${esc(g.name)}</div>
+    <div class="csub">${esc(sub)}${g.playCount ? ` · ${g.playCount}×` : ''}</div>
+  </div>`;
+}
+
+function render() {
+  // tabs
+  const favN = LIB.games.filter(g => g.favorite && !g.hidden && !notInst(g)).length;
+  const hidN = LIB.games.filter(g => g.hidden).length;
+  const niN = LIB.games.filter(g => notInst(g) && !g.hidden).length;
+  if ((state.tab === 'hidden' && !hidN) || (state.tab === 'notinst' && !niN)) state.tab = 'all';  // don't strand on a vanished tab
+  const inLib = LIB.games.filter(g => !notInst(g));
+  const chipN = new Set(inLib.filter(g => !g.hidden).flatMap(chipKeys)).size;
+  $('#tabs').innerHTML = `
+    <button class="tab${state.tab === 'all' ? ' on' : ''}" onclick="setTab('all')">ALL GAMES</button>
+    <button class="tab${state.tab === 'fav' ? ' on' : ''}" onclick="setTab('fav')">♥ FAVORITES${favN ? ` (${favN})` : ''}</button>
+    <button class="tab${state.tab === 'foryou' ? ' on' : ''}" onclick="setTab('foryou')">⚡ FOR YOU</button>
+    ${niN ? `<button class="tab${state.tab === 'notinst' ? ' on' : ''}" onclick="setTab('notinst')" title="Games you own on Steam but haven't installed">⤓ NOT INSTALLED (${niN})</button>` : ''}
+    ${hidN ? `<button class="tab${state.tab === 'hidden' ? ' on' : ''}" onclick="setTab('hidden')">HIDDEN (${hidN})</button>` : ''}
+    <div class="stats">${inLib.filter(g => !g.hidden).length} games · ${chipN} ${isEmu() ? 'platforms' : 'genres'}</div>`;
+
+  // genre chips
+  const counts = {};
+  for (const g of LIB.games) if (!g.hidden && notInst(g) === (state.tab === 'notinst'))
+    for (const gen of chipKeys(g)) counts[gen] = (counts[gen] || 0) + 1;
+  const top = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 12);
+  if (state.genre && !top.some(([gen]) => gen === state.genre))
+    top.push([state.genre, counts[state.genre] || 0]);  // active filter must stay visible/clearable
+  $('#genres').innerHTML = top.map(([gen, n]) =>
+    `<button class="chip${state.genre === gen ? ' on' : ''}" onclick="setGenre('${esc(gen)}')">${esc(chipLabel(gen))} <span style="opacity:.5">${n}</span></button>`).join('');
+
+  // rail (on ALL tab)
+  const {list} = recommendations();
+  $('#rail').innerHTML = (state.tab === 'all' && list.length && !state.q && !state.genre) ? `
+    <h2>FOR YOU</h2><div class="railrow">${list.slice(0, 8).map(({g, why}) => `
+      <div class="rcard" tabindex="0" onkeydown="if(event.key==='Enter')openGame('${g.id}')" onclick="openGame('${g.id}')">
+        ${g.meta?.header ? `<img src="${esc(g.meta.header)}" loading="lazy" onerror="this.remove()">` : `<div style="height:140px;background:${phColor(g.name)}"></div>`}
+        <div class="rmeta"><div class="rname">${esc(g.name)}</div><div class="rwhy">${why}</div></div>
+      </div>`).join('')}</div>` : '';
+
+  // main grid
+  const main = $('#main');
+  document.body.classList.toggle('noanim', !!LIB.scan?.scanning);
+  $('#viewsw').classList.toggle('disabled', state.tab === 'foryou');
+  if (LIB.loading) { main.innerHTML = ''; return; }   // first look at a library: its data is on the way
+  if (!LIB.games.length) {
+    main.innerHTML = LIB.scan?.scanning
+      ? `<div class="empty"><div class="big">${isEmu() ? '👾' : '⚡'}</div>
+        <h2>SCANNING YOUR FOLDERS…</h2>
+        <p>Finding games and fetching their art — they'll appear here as they're found.</p></div>`
+      : isEmu() ? `<div class="empty"><div class="big">👾</div>
+        <h2>NO EMULATED GAMES YET</h2>
+        <p>Point Game Center at the folders where your emulators and ROMs live.<br>It'll match each game to its emulator and find box art on its own.</p>
+        <button class="vbtn" onclick="openSettings()">ADD EMULATOR FOLDERS</button></div>`
+      : `<div class="empty"><div class="big">⚡</div>
+        <h2>YOUR LIBRARY IS EMPTY</h2>
+        <p>Point Game Center at the folders where your games live.<br>It'll find the boot files, art, and ratings on its own.</p>
+        <button class="vbtn" onclick="openSettings()">ADD GAME FOLDERS</button></div>`;
+    return;
+  }
+  if (state.tab === 'foryou') {
+    // search + genre chips stay honest on this tab too
+    const match = g => (!state.q || g.name.toLowerCase().includes(state.q)) &&
+                       (!state.genre || chipKeys(g).includes(state.genre));
+    const {list, tastes} = recommendations();
+    const picks = list.filter(x => match(x.g));
+    const topRated = LIB.games.filter(g => !g.hidden && !g.missing && !notInst(g) && rating(g) > 0 && match(g))
+      .sort((a, b) => rating(b) - rating(a)).slice(0, 18);
+    main.innerHTML = `
+      <div class="rail"><div class="section-h">${tastes ? 'PICKED FOR YOUR TASTE' : 'FAVORITE OR PLAY GAMES TO TUNE THESE'}</div></div>
+      <div class="grid">${picks.slice(0, 18).map(({g}, i) => cardHTML(g, i)).join('') || ''}</div>
+      <div class="rail"><div class="section-h">HIGHEST RATED IN YOUR LIBRARY</div></div>
+      <div class="grid">${topRated.map((g, i) => cardHTML(g, i)).join('')}</div>`;
+    return;
+  }
+  const gs = visibleGames();
+  main.innerHTML = gs.length
+    ? renderView(gs)
+    : `<div class="empty"><h2>NO MATCHES</h2><p>Try a different search or filter.</p></div>`;
+}
+
+function renderView(gs) {
+  if (state.view === 'banner') return `<div class="bgrid">${gs.map(bannerHTML).join('')}</div>`;
+  if (state.view === 'list') return `<div class="lwrap">${gs.map(listHTML).join('')}</div>`;
+  return `<div class="grid${state.view === 'compact' ? ' compact' : ''}">${gs.map(cardHTML).join('')}</div>`;
+}
+
+function bannerHTML(g, i) {
+  const r = rating(g);
+  const initials = esc(g.name.split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase());
+  const sub = subline(g).filter(Boolean).join(' · ');
+  const badge = g.missing ? `<div class="badge gone">MISSING</div>`
+    : notInst(g) ? `<div class="badge notinst">NOT INSTALLED</div>`
+    : r >= 0 ? `<div class="badge ${r >= 80 ? '' : r >= 60 ? 'mid' : 'low'}" title="${esc(rateTitle(g))}">${rateText(g)}</div>` : '';
+  return `<div class="bcard${g.missing ? ' gone' : ''}" style="animation-delay:${Math.min(i * 22, 500)}ms" tabindex="0" onkeydown="if(event.key==='Enter')openGame('${g.id}')" onclick="openGame('${g.id}')">
+    ${g.meta?.header ? `<img src="${esc(g.meta.header)}" loading="lazy" onerror="this.remove()">` : `<div class="bph" style="background:${phColor(g.name)}">${initials}</div>`}
+    <div class="bshade"></div>
+    <div class="binfo"><div class="bname">${esc(g.name)}</div><div class="bsub">${esc(sub)}${g.playCount ? ` · ${g.playCount}×` : ''}</div></div>
+    ${badge}
+    <button class="favb${g.favorite ? ' on' : ''}" onclick="event.stopPropagation();toggleFav('${g.id}')">♥</button>
+    ${g.missing ? '' : `<div class="hoverlay"><button class="playb" onclick="event.stopPropagation();launchGame('${g.id}')">${playLabel(g)}</button></div>`}
+  </div>`;
+}
+
+function listHTML(g, i) {
+  const r = rating(g);
+  const initials = esc((g.name[0] || '?').toUpperCase());
+  const cls = r >= 80 ? '' : r >= 60 ? 'mid' : r >= 0 ? 'low' : 'none';
+  return `<div class="lrow${g.missing ? ' gone' : ''}" style="animation-delay:${Math.min(i * 14, 400)}ms" tabindex="0" onkeydown="if(event.key==='Enter')openGame('${g.id}')" onclick="openGame('${g.id}')">
+    <div class="lthumb" style="${g.cover ? '' : `background:${phColor(g.name)}`}">${g.cover ? `<img src="${esc(g.cover)}" loading="lazy" onerror="this.remove()">` : initials}</div>
+    <div class="lname">${esc(g.name)}<span class="lgen">${esc([isEmu() ? PLAT(g) : '', ...(g.meta?.genres || [])].filter(Boolean).slice(0, 3).join(' · ') || '—')}</span></div>
+    <div class="lyear">${yearOf(g)}</div>
+    <div class="lrate ${cls}">${r >= 0 ? rateText(g) : '—'}</div>
+    <div class="lplays">${g.playCount ? g.playCount + '×' : ''}</div>
+    <button class="lfav${g.favorite ? ' on' : ''}" onclick="event.stopPropagation();toggleFav('${g.id}')">♥</button>
+    ${g.missing ? '<span></span>' : `<button class="lplay" onclick="event.stopPropagation();launchGame('${g.id}')">${playLabel(g)}</button>`}
+  </div>`;
+}
+
+function setView(v) {
+  state.view = v;
+  localStorage.setItem('gcview', v);
+  syncViewSw();
+  render();
+}
+function syncViewSw() {
+  document.querySelectorAll('#viewsw button').forEach(b => b.classList.toggle('on', b.dataset.v === state.view));
+}
+document.querySelectorAll('#viewsw button').forEach(b => b.onclick = () => setView(b.dataset.v));
+syncViewSw();
+
+function setTab(t) { state.tab = t; render(); }
+function setGenre(g) { state.genre = state.genre === g ? null : g; render(); }
+$('#q').addEventListener('input', e => { state.q = e.target.value.trim().toLowerCase(); render(); });
+$('#sort').addEventListener('change', e => { state.sort = e.target.value; render(); });
+
+/* ---------------- actions ---------------- */
+async function launchGame(id) {
+  if (launchGame._busy) return;               // double-click = one launch
+  launchGame._busy = true;
+  setTimeout(() => launchGame._busy = false, 2000);
+  const g = LIB.games.find(x => x.id === id);
+  if (!g) { toast('That game changed — refreshing'); closeModal(); load(); return; }
+  toast(notInst(g) ? `⤓ Opening Steam to install ${g.name}…`
+        : isEmu() && emuName(g) ? `👾 Booting ${g.name} in ${emuName(g)}…`
+        : viaLauncher(g) ? `⚡ Launching ${g.name} through ${viaLauncher(g)}…` : `⚡ Launching ${g.name}…`);
+  try { await api('/api/launch', {id}); load(); } catch {}
+}
+async function toggleFav(id) {
+  const g = LIB.games.find(x => x.id === id);
+  if (!g) { closeModal(); load(); return; }
+  const d = await api('/api/game', {id, favorite: !g.favorite});
+  // re-find: a scan poll may have replaced LIB while we awaited
+  const cur = LIB.games.find(x => x.id === id);
+  if (cur) cur.favorite = d.game.favorite;
+  lastSnap = ''; render();
+  // update the modal button in place — a full rebuild would close the details panel
+  const btn = document.querySelector('#modalsheet button[onclick*="toggleFav"]');
+  if (openId === id && btn) btn.textContent = d.game.favorite ? '♥ FAVORITED' : '♡ FAVORITE';
+}
+
+/* ---------------- game modal ---------------- */
+function openGame(id) { openId = id; refreshModal(); $('#modal').classList.add('open'); $('#modal').scrollTop = 0; }
+function closeModal() { openId = null; $('#modal').classList.remove('open'); }
+function refreshModal() {
+  const g = LIB.games.find(x => x.id === openId);
+  if (!g) return closeModal();
+  const m = g.meta || {};
+  const r = rating(g);
+  const hero = m.header ? `<img src="${esc(m.header)}" onerror="this.remove()">` : `<div style="height:100%;background:${phColor(g.name)}"></div>`;
+  $('#modalsheet').innerHTML = `
+    <div class="hero">${hero}<button class="xbtn" onclick="closeModal()">✕</button></div>
+    <div class="inner">
+      <h2>${esc(g.name)}</h2>
+      <div class="metarow">
+        ${m.rating_pct != null ? `<span class="mchip rate">▲ ${m.rating_pct}% · ${esc(m.rating_desc || '')} (${(m.total_reviews || 0).toLocaleString()} reviews)</span>` : ''}
+        ${m.metacritic ? (m.metacritic_url
+          ? `<a class="mchip mc" href="${esc(m.metacritic_url)}" target="_blank" title="${m.metacritic_reviews ? `${m.metacritic_reviews} critic reviews` : 'Metacritic'}">METACRITIC ${m.metacritic} ↗</a>`
+          : `<span class="mchip mc">METACRITIC ${m.metacritic}</span>`) : ''}
+        ${m.epic_rating ? `<span class="mchip rate">★ ${m.epic_rating} / 5 · Epic players</span>` : ''}
+        ${(m.genres || []).map(x => `<span class="mchip">${esc(x)}</span>`).join('')}
+      </div>
+      ${m.description ? `<p class="desc">${esc(m.description)}</p>` : '<p class="desc" style="color:var(--faint)">No info found — use the search below and click the right cover, or pick your own image.</p>'}
+      <dl class="kv">
+        ${m.developers?.length ? `<dt>Developer</dt><dd>${esc(m.developers.join(', '))}</dd>` : ''}
+        ${m.released ? `<dt>Released</dt><dd>${esc(m.released)}</dd>` : ''}
+        ${isEmu() ? `<dt>Platform</dt><dd>${esc(PLAT(g) || '—')}${g.title_id ? ` · <span style="opacity:.6">${esc(g.title_id)}</span>` : ''}</dd>
+          <dt>Emulator</dt><dd>${emuName(g) ? esc(emuName(g)) : '<span style="color:var(--mag)">none found — add its folder in Settings</span>'}</dd>` : ''}
+        <dt>Played</dt><dd>${g.playCount || 0} times from Game Center${g.lastPlayed ? ` · last ${new Date(g.lastPlayed * 1000).toLocaleDateString()}` : ''}</dd>
+        ${g.steam_minutes ? `<dt>On Steam</dt><dd>${hours(g.steam_minutes)} played${g.steam_last ? ` · last ${new Date(g.steam_last * 1000).toLocaleDateString()}` : ''}</dd>` : ''}
+        ${g.emu_minutes || g.emu_launches ? `<dt>In ${esc(emuName(g) || 'emulator')}</dt><dd>${hours(g.emu_minutes || 0)} played${g.emu_launches ? ` · ${g.emu_launches} launch${g.emu_launches === 1 ? '' : 'es'}` : ''}${g.emu_last ? ` · last ${new Date(g.emu_last * 1000).toLocaleDateString()}` : ''}</dd>` : ''}
+        ${g.steam_appid ? `<dt>Source</dt><dd>Steam library${notInst(g) ? ' · owned, not installed' : g.custom_exe ? ' · launching the exe directly' : ' · launches through Steam'}</dd>` : ''}
+        ${g.epic_app ? `<dt>Source</dt><dd>Epic Games library${g.custom_exe ? ' · launching the exe directly' : ' · launches through the Epic launcher'}</dd>` : ''}
+        ${g.folder ? `<dt>Folder</dt><dd>${esc(g.folder)}</dd>` : ''}
+      </dl>
+      <div class="actions">
+        ${g.missing ? '<span class="mchip" style="color:var(--mag)">Folder missing — drive unplugged?</span>'
+          : notInst(g) ? `<button class="vbtn" style="margin-top:0" onclick="launchGame('${g.id}')">⤓ INSTALL WITH STEAM</button>`
+          : `<button class="vbtn" style="margin-top:0" onclick="launchGame('${g.id}')">▶ PLAY NOW</button>`}
+        <button class="gbtn" onclick="toggleFav('${g.id}')">${g.favorite ? '♥ FAVORITED' : '♡ FAVORITE'}</button>
+        ${m.steam_url ? `<a class="linkbtn" href="${esc(m.steam_url)}" target="_blank">Steam page ↗</a>` : ''}
+        ${m.epic_url ? `<a class="linkbtn" href="${esc(m.epic_url)}" target="_blank">Epic Store page ↗</a>` : ''}
+        ${m.website ? `<a class="linkbtn" href="${esc(m.website)}" target="_blank">Website ↗</a>` : ''}
+        <a class="linkbtn" href="https://www.youtube.com/results?search_query=${encodeURIComponent(g.name + ' trailer')}" target="_blank">Trailer ↗</a>
+      </div>
+      <div class="mhead">STUCK? <small>wikis, walkthroughs &amp; fixes</small></div>
+      <div class="guides" id="guides">${guidesHTML(g)}</div>
+      ${isEmu() ? '' : `<div class="mhead">IF YOU LIKE ${esc(g.name.toUpperCase())}</div>
+      <div id="similar">${similarHTML(g)}</div>`}
+      <details class="adv"${(isEmu() ? !g.cover : (!m.appid && !m.epic_ns) || !g.cover) ? ' open' : ''}><summary>Art, info & ${isEmu() ? 'ROM file' : 'boot file'}</summary>
+        <div class="advgrid">
+          <div><label>Wrong or missing art? Search ${isEmu() ? 'Steam' : 'Steam &amp; Epic'}, then click the right cover</label>
+            <div class="row"><input id="artterm" value="${esc(g.name)}" onkeydown="if(event.key==='Enter')artSearch('${g.id}')">
+            <button class="gbtn" onclick="artSearch('${g.id}')">🔍 SEARCH</button></div>
+            <div class="artres" id="artres"></div></div>
+          <div><label>…or use your own image</label>
+            <div class="row"><input id="coverurl" placeholder="Paste an image URL">
+            <button class="gbtn" onclick="setCover('${g.id}')">SET URL</button>
+            <button class="gbtn" onclick="pickImage('${g.id}')">📁 IMAGE FILE</button></div></div>
+          ${notInst(g) ? '' : `<div><label>${isEmu() ? 'ROM file (what PLAY boots)' : 'Boot file (what PLAY runs)'}</label>
+            <select id="exesel" onchange="setExe('${g.id}', this.value)" style="width:100%">
+              ${g.steam_appid || g.epic_app ? `<option value="__launcher__"${g.custom_exe ? '' : ' selected'}>Launch through ${g.steam_appid ? 'Steam' : 'the Epic launcher'} (recommended)</option>` : ''}
+              ${((g.exes || []).includes(g.exe) || !g.exe ? g.exes || [] : [g.exe, ...(g.exes || [])]).map(e => `<option value="${esc(e)}"${e === g.exe && (g.custom_exe || !(g.steam_appid || g.epic_app)) ? ' selected' : ''}>${esc(e.replace(g.folder, '…'))}</option>`).join('')}
+            </select></div>`}
+          <div><button class="gbtn danger" onclick="toggleHide('${g.id}')">${g.hidden ? 'UNHIDE GAME' : 'HIDE FROM LIBRARY'}</button></div>
+        </div>
+      </details>
+    </div>`;
+}
+/* ---------------- stuck? guides ---------------- */
+const GUIDES = {}, SIMILAR = {};
+function guidesHTML(g) {
+  const d = GUIDES[g.id];
+  if (!d) { fetchGuides(g.id); return '<p class="hint" style="margin:0">Looking for wikis &amp; walkthroughs…</p>'; }
+  const name = d.name || g.meta?.steam_name || g.name;
+  const q = s => encodeURIComponent(s);
+  const web = s => `https://duckduckgo.com/?q=${q(s)}`;
+  const link = (href, title, sub, top) =>
+    `<a class="glink${top ? ' top' : ''}" href="${esc(href)}" target="_blank"><b>${title}</b><span>${esc(sub)}</span></a>`;
+  return [
+    d.wiki ? link(d.wiki.url, '📖 Wiki', `${d.wiki.site || d.wiki.label} · ${d.wiki.label}`, true)
+           : link(web(name + ' wiki'), '📖 Wiki', 'Search the web for its wiki'),
+    d.walkthrough ? link(d.walkthrough.url, '🧭 Walkthrough', 'IGN guide wiki', true)
+                  : link(web(name + ' walkthrough guide'), '🧭 Walkthrough', 'Search the web for a guide'),
+    link(`https://gamefaqs.gamespot.com/search?game=${q(name)}`, '💬 GameFAQs', 'FAQs, guides & boards'),
+    link(`https://www.youtube.com/results?search_query=${q(name + ' walkthrough')}`, '▶ Video walkthrough', 'YouTube'),
+    isEmu() ? emuFixLink(g, name, link, web)
+            : link(d.pcgw || 'https://www.pcgamingwiki.com/', '🛠 PCGamingWiki', 'Crashes, fixes & settings'),
+  ].join('');
+}
+function emuFixLink(g, name, link, web) {
+  const q = encodeURIComponent(name);
+  if (g.platform === 'gcwii') return link(`https://wiki.dolphin-emu.org/index.php?search=${q}`, '🛠 Dolphin wiki', 'Compatibility & settings');
+  if (g.platform === 'wiiu') return link(`https://wiki.cemu.info/index.php?search=${q}`, '🛠 Cemu wiki', 'Compatibility & settings');
+  return link(web(`${name} ${emuName(g) || PLAT(g)} emulator settings`), '🛠 Emulator fixes', `Settings & fixes for ${emuName(g) || PLAT(g)}`);
+}
+async function fetchGuides(id) {
+  if (fetchGuides[id]) return;
+  fetchGuides[id] = true;
+  try { GUIDES[id] = await api('/api/guides', {id}); }
+  catch { GUIDES[id] = {}; }
+  finally { fetchGuides[id] = false; }
+  if (openId === id) { const g = LIB.games.find(x => x.id === id); if (g) $('#guides').innerHTML = guidesHTML(g); }
+}
+
+/* ---------------- if you like this ---------------- */
+function similarHTML(g) {
+  const d = SIMILAR[g.id];
+  if (!d) { fetchSimilar(g.id); return '<p class="hint" style="margin:0">Finding games like this…</p>'; }
+  if (d.error) return `<p class="hint" style="margin:0">${esc(d.error)}</p>`;
+  const have = (d.have || []).filter(x => LIB.games.some(y => y.id === x.id));
+  const img = src => src ? `<div class="simg"><img src="${esc(src)}" loading="lazy" onerror="this.remove()"></div>` : '<div class="simg"></div>';
+  const haveHTML = have.map(x => `
+    <div class="scard" tabindex="0" onclick="openGame('${x.id}')" onkeydown="if(event.key==='Enter')openGame('${x.id}')">
+      ${img(x.header || x.cover)}
+      ${x.installed === false ? '<div class="stag">NOT INSTALLED</div>' : ''}
+      <div class="sm"><div class="sn">${esc(x.name)}</div><div class="sw">${esc(x.why.join(' · ') || 'Similar style')}</div></div>
+    </div>`).join('');
+  const dontHTML = (d.dont || []).map(x => `
+    <a class="scard ext" href="${esc(x.url)}" target="_blank" title="${esc(x.description)}">
+      ${img(x.header)}
+      <div class="sm"><div class="sn">${esc(x.name)}</div>
+        <div class="sw">${x.rating_pct != null ? `<span class="sr">${x.rating_pct}%</span> · ` : ''}${esc(x.why.join(' · ') || x.rating_desc || '')}</div></div>
+    </a>`).join('');
+  return `
+    <div class="subh">Already in your library</div>
+    ${haveHTML ? `<div class="srow">${haveHTML}</div>` : '<p class="hint" style="margin:0 0 6px">Nothing close in your library yet.</p>'}
+    <div class="subh">Not in your library <span style="text-transform:none;letter-spacing:0">— ${d.via
+      ? `Steam's picks for ${esc(d.via)}, since ${esc(g.name)} isn't on Steam` : 'Steam\'s "more like this"'}</span></div>
+    ${dontHTML ? `<div class="srow">${dontHTML}</div>`
+      : `<p class="hint" style="margin:0">${d.matched ? 'You already own everything Steam suggests here.'
+          : d.epic_only ? 'This game is Epic-only, and Steam has nothing from the same series to borrow suggestions from.'
+          : 'Match this game on Steam or Epic (art search below) to get suggestions.'}</p>`}`;
+}
+async function fetchSimilar(id) {
+  if (fetchSimilar[id]) return;
+  fetchSimilar[id] = true;
+  try {   // plain fetch: a failure shows inline, no toast
+    const r = await fetch('/api/similar', {method: 'POST', headers: {'Content-Type': 'application/json'},
+                                           body: JSON.stringify({lib: 'pc', id})});
+    SIMILAR[id] = await r.json();
+  } catch { SIMILAR[id] = {error: "Couldn't reach Steam for suggestions — try again in a bit."}; }
+  finally { fetchSimilar[id] = false; }
+  if (SIMILAR[id].error) setTimeout(() => delete SIMILAR[id], 30000);  // allow a retry later
+  if (openId === id) { const g = LIB.games.find(x => x.id === id); if (g) $('#similar').innerHTML = similarHTML(g); }
+}
+
+async function setExe(id, exe) { await api('/api/game', {id, exe}); toast('Boot file updated'); await load(); }
+let ARTRES = [];
+async function artSearch(id) {
+  const term = $('#artterm').value.trim();
+  if (!term) return;
+  const seq = artSearch._seq = (artSearch._seq || 0) + 1;
+  $('#artres').innerHTML = `<p class="hint">Searching ${isEmu() ? 'Steam' : 'Steam &amp; Epic'}…</p>`;
+  let d;
+  try { d = await api('/api/artsearch', {term}); }
+  catch {
+    if (seq === artSearch._seq)
+      $('#artres').innerHTML = '<p class="hint">Couldn\'t reach Steam or Epic — check your internet and try again.</p>';
+    return;
+  }
+  if (seq !== artSearch._seq) return;  // a newer search already answered
+  ARTRES = d.results;
+  $('#artres').innerHTML = d.results.length ? d.results.map((r, i) => `
+    <div class="artpick" onclick="artApply('${id}', ${i})" title="${esc(r.name)}">
+      <img src="${esc(r.cover)}" loading="lazy" onerror="this.onerror=null;this.src='${esc(r.header)}'">
+      <div><b style="color:${r.store === 'Epic' ? 'var(--cy)' : 'var(--volt)'};font-weight:600">${esc(r.store)}</b> ${esc(r.name)}</div>
+    </div>`).join('')
+    : `<p class="hint">Nothing on ${isEmu() ? 'Steam' : 'Steam or Epic'} under that name — try fewer words, or use an image URL / file below.</p>`;
+}
+async function artApply(id, i) {
+  const r = ARTRES[i];
+  if (!r) return;
+  toast('Applying art & info…');
+  await api('/api/artapply', r.epic ? {id, epic: r.epic} : {id, appid: r.appid, name: r.name});
+  delete SIMILAR[id]; delete GUIDES[id];   // it's a different game now
+  lastSnap = ''; await load(); if (openId) refreshModal(); toast('Updated ✓');
+}
+async function pickImage(id) {
+  if (pickImage._busy) return;
+  pickImage._busy = true;
+  toast('Opening image picker…');
+  try {
+    const d = await api('/api/pickimage', {id});
+    if (!d.ok) return;
+    lastSnap = ''; await load(); if (openId) refreshModal(); toast('Cover set ✓');
+  } finally { pickImage._busy = false; }
+}
+async function setCover(id) {
+  const cover = $('#coverurl').value.trim();
+  if (!cover) return;
+  await api('/api/game', {id, cover}); await load(); if (openId) refreshModal(); toast('Cover updated');
+}
+async function toggleHide(id) {
+  const g = LIB.games.find(x => x.id === id);
+  await api('/api/game', {id, hidden: !g.hidden});
+  closeModal(); await load();
+}
+
+/* ---------------- settings ---------------- */
+function openSettings() {
+  $('#settingssheet').innerHTML = `
+    <div class="inner" style="margin-top:0;padding-top:26px">
+      <h2 style="font-size:22px">SETTINGS <span style="color:var(--volt);font-size:14px;letter-spacing:.14em">· ${isEmu() ? 'EMULATION' : 'MODERN GAMES'}</span></h2>
+      <div class="section-h" style="margin-top:20px">${isEmu() ? 'EMULATOR &amp; ROM FOLDERS' : 'GAME FOLDERS'}</div>
+      <div id="folderlist">${LIB.folders.map((f, i) => `
+        <div class="folderrow"><span>📁</span> ${esc(f)}
+          <button title="Remove" onclick="removeFolder(${i})">✕</button></div>`).join('')
+        || (isEmu() ? '<p class="hint">No folders yet. Add the folders that hold your emulators and ROMs, e.g. <b>D:\\Emulators</b>.</p>'
+                    : '<p class="hint">No folders yet. Add the folders that contain your games — one game per subfolder, e.g. <b>D:\\Games</b>.</p>')}</div>
+      <div class="row" style="margin-top:10px">
+        <input id="newfolder" placeholder="Pick a folder, or paste a path like ${isEmu() ? 'D:\\Emulators' : 'D:\\Games'}" onkeydown="if(event.key==='Enter')addFolder()">
+        <button class="gbtn" onclick="browseFolder()">📂 BROWSE</button>
+        <button class="gbtn" onclick="addFolder()">ADD</button></div>
+      ${isEmu() ? `<div class="section-h" style="margin-top:26px">DETECTED EMULATORS</div>
+      <div>${Object.entries(LIB.emus || {}).map(([lab, path]) => `
+        <div class="folderrow"><span>🕹️</span> <b style="flex-shrink:0">${esc(lab)}</b> <span style="opacity:.55;font-size:12px">${esc(path)}</span></div>`).join('')
+        || '<p class="hint">None found yet — add the folder that holds them and scan.</p>'}</div>`
+      : `<div class="section-h" style="margin-top:26px">STEAM</div>
+      ${steamSettingsHTML()}
+      <div class="section-h" style="margin-top:26px">EPIC GAMES</div>
+      ${epicSettingsHTML()}`}
+      <div class="actions" style="margin-top:22px">
+        <button class="vbtn" style="margin-top:0" onclick="startScan(false)">⟳ SCAN FOR GAMES</button>
+        <button class="gbtn" onclick="startScan(true)">REFRESH ALL ART &amp; INFO</button>
+        <span class="spacer"></span>
+        <button class="gbtn" onclick="closeSettings()">CLOSE</button>
+      </div>
+      <p class="hint">${isEmu()
+        ? `Scanning finds your ROMs (Switch updates and DLC are grouped under their base game), detects each
+      platform's emulator, and pulls box art from the libretro thumbnail library plus info and ratings from
+      Steam (Nintendo's store for Switch exclusives) — no account or API key needed.`
+        : `Steam games are read straight from your Steam install, so they appear (and disappear)
+      as you install or uninstall them in Steam. Scanning finds each game's boot .exe automatically (installers, redists and crash
+      handlers are filtered out) and pulls cover art, descriptions and player ratings from Steam's public
+      data — no account or API key needed.`} If a game has wrong or missing art, open it and use the
+      <b>art search</b> in its details panel — or pick your own image file.</p>
+    </div>`;
+  $('#settings').classList.add('open');
+}
+function closeSettings() { $('#settings').classList.remove('open'); }
+function steamSettingsHTML() {
+  const st = LIB.steam || {};
+  const status = !st.enabled ? '<span class="warn">Steam games are turned off.</span>'
+    : !st.root ? (st.found === false ? '<span class="warn">Steam isn\'t installed on this PC (or hasn\'t been run yet).</span>'
+                                     : 'Checking Steam… run a scan to detect it.')
+    : `<span class="ok">✓ Found Steam</span>${st.user ? ` · signed in as <b>${esc(st.user)}</b>` : ''}<br>
+       <b>${st.installed}</b> installed game${st.installed === 1 ? '' : 's'} in ${(st.libraries || []).map(esc).join(', ')}
+       ${st.has_key ? `<br>${st.owned_error ? `<span class="warn">${esc(st.owned_error)}</span>` : `<b>${st.owned}</b> games owned in total`}` : ''}`;
+  return `<div class="steambox">
+      <label class="tgl"><input type="checkbox" ${st.enabled ? 'checked' : ''} onchange="steamSet({enabled: this.checked})">
+        Show my installed Steam games (they launch through Steam)</label>
+      <div>${status}</div>
+    </div>
+    <div style="margin-top:12px"><label class="hint" style="display:block;margin:0 0 6px">
+      Also show games you <b>own but haven't installed</b>: paste a free Steam Web API key
+      (<a href="https://steamcommunity.com/dev/apikey" target="_blank">get one here</a> — any domain name works, e.g. localhost).
+      It stays on this PC, in library.json.</label>
+      <div class="row"><input id="steamkey" type="password" autocomplete="off"
+        placeholder="${st.has_key ? 'Key saved — paste a new one to replace it' : '32-character key'}">
+        <button class="gbtn" onclick="steamSet({api_key: $('#steamkey').value})">SAVE KEY</button>
+        ${st.has_key ? `<button class="gbtn danger" onclick="steamSet({api_key: ''})">REMOVE</button>` : ''}</div></div>`;
+}
+function epicSettingsHTML() {
+  const st = LIB.epic || {};
+  const status = !st.enabled ? '<span class="warn">Epic games are turned off.</span>'
+    : st.found === false ? '<span class="warn">The Epic Games launcher isn\'t installed on this PC.</span>'
+    : st.found ? `<span class="ok">✓ Found the Epic Games launcher</span><br>
+        <b>${st.installed}</b> installed game${st.installed === 1 ? '' : 's'}${st.installed ? '' : ' right now — anything you install through Epic shows up on the next scan'}`
+    : 'Checking Epic… run a scan to detect it.';
+  return `<div class="steambox">
+      <label class="tgl"><input type="checkbox" ${st.enabled ? 'checked' : ''} onchange="epicSet({enabled: this.checked})">
+        Show my installed Epic games (they launch through the Epic launcher)</label>
+      <div>${status}</div>
+    </div>
+    <p class="hint" style="margin-top:8px">Art &amp; info for games Steam doesn't sell (Alan Wake 2, Fortnite…) now come from
+      Epic's store automatically — no Epic sign-in needed.</p>`;
+}
+async function epicSet(body) {
+  await api('/api/epic', body);
+  await api('/api/scan', {});
+  toast('Saved — rescanning Epic…');
+  setTimeout(async () => { await load(); if ($('#settings').classList.contains('open')) openSettings(); }, 600);
+}
+async function steamSet(body) {
+  if (body.api_key !== undefined && body.api_key !== '' && !body.api_key.trim()) return;
+  await api('/api/steam', body);
+  await api('/api/scan', {});
+  toast(body.api_key === '' ? 'Key removed — rescanning…' : 'Saved — rescanning Steam…');
+  setTimeout(async () => { await load(); if ($('#settings').classList.contains('open')) openSettings(); }, 600);
+}
+async function browseFolder() {
+  if (browseFolder._busy) return;
+  browseFolder._busy = true;
+  toast('Opening folder picker…');
+  try {
+    const d = await api('/api/pickfolder', {});
+    if (!d.path) return;
+    $('#newfolder').value = d.path;
+    addFolder();
+  } finally { browseFolder._busy = false; }
+}
+async function addFolder() {
+  const path = $('#newfolder').value.trim();
+  if (!path) return;
+  await api('/api/folders', {action: 'add', path});
+  await load(); openSettings();
+  startScan(false);
+}
+async function removeFolder(i) {
+  await api('/api/folders', {action: 'remove', path: LIB.folders[i]});
+  await load(); openSettings();
+}
+async function startScan(refetch) {
+  await api('/api/scan', {refetch});
+  toast(refetch ? 'Refreshing everything…' : 'Scanning for games…');
+  closeSettings(); setTimeout(load, 600);
+}
+
+function renderScanPill() {
+  const s = LIB.scan || {};
+  const pill = $('#scanpill');
+  pill.classList.toggle('show', !!s.scanning);
+  if (!s.scanning) return;
+  $('#scandesc').textContent = s.stage || 'Working…';
+  const fill = $('#scanfill');
+  if (s.total > 0) { fill.classList.remove('pulse'); fill.style.width = Math.round(100 * s.done / s.total) + '%'; }
+  else fill.classList.add('pulse');
+}
+
+$('#gear').onclick = openSettings;
+// external links leave through Chrome, never inside the app window
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[target="_blank"]');
+  if (!a) return;
+  e.preventDefault();
+  api('/api/openlink', {url: a.href}).catch(() => window.open(a.href, '_blank'));
+});
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+$('#settings').addEventListener('click', e => { if (e.target.id === 'settings') closeSettings(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(); closeSettings(); } });
+
+renderLibSw();
+load().then(() => {
+  if (!LIB.folders.length && !LIB.games.length) openSettings();
+  const other = isEmu() ? 'pc' : 'emu';   // warm the other library so the first switch is instant
+  fetch(`/api/library?lib=${other}`).then(r => r.json()).then(d => { LIBS[other] = d; }).catch(() => {});
+});
+</script>
+</body>
+</html>

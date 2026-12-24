@@ -1,0 +1,12 @@
+# Your own library, settings (including any Steam key) and artwork
+/library.json*
+/covers/
+/emu/
+# Builds
+*.exe
+build_out/
+build_tmp/
+*.spec
+__pycache__/
+*.tmp
+*.bak*
